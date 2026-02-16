@@ -27,18 +27,24 @@ def find_expression(key, value, settings, *args):
 
 def quote(s: str, force=False):
     """Quote a value for use in a RouterOS expression"""
-    if not s:
+    if s is None:
         return '""'
 
-    assert (
-        '"' not in s
-    ), """Found value containing a double quote ("). We cannot quote this. Remove the char from the string"""
-    specials = ["\\", " ", "$", "(", ")", "[", "]", "{", "}", ";", "=", "`", "~", "/"]
+    if s == "":
+        return '""'
 
-    if force or any(c in s for c in specials):
+    specials = ["\\", " ", "$", "(", ")", "[", "]", "{", "}", ";", "=", "`", "~", "/", '"']
+
+    needs_quotes = force or any(c in s for c in specials)
+
+    if needs_quotes:
+        # Escape backslashes first
+        s = s.replace("\\", "\\\\")
+        # Escape double quotes
+        s = s.replace('"', '\\"')
         return f'"{s}"'
-    else:
-        return s
+
+    return s
 
 
 def unescape_string(s: str):

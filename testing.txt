@@ -1,0 +1,6 @@
+/ip address
+add address=192.168.14.100/24 comment=lan interface=bridge1 network=\
+    192.168.14.0
+add address=192.168.15.1/24 comment=wifi interface=BridgeWireless network=\
+    192.168.15.0
+add address=192.168.15.1/24 comment=wifi interface=wlan2 network=192.168.15.0

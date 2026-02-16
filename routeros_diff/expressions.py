@@ -78,6 +78,24 @@ class Expression:
         return f'<span class="ros-e">{html}</span>'
 
     @staticmethod
+    def _count_unquoted_brackets(s: str) -> int:
+        """Count opening brackets that are outside of quoted strings"""
+        count = 0
+        in_quotes = False
+        prev_char = ""
+        
+        for char in s:
+            # Toggle quote state, accounting for escaped quotes
+            if char == '"' and prev_char != "\\":
+                in_quotes = not in_quotes
+            # Count brackets only when outside quotes
+            elif char == "[" and not in_quotes:
+                count += 1
+            prev_char = char
+        
+        return count
+
+    @staticmethod
     def parse(s: str, section_path: str, settings: Settings = None):
         """Return an Expression object for the given string
 
@@ -94,8 +112,10 @@ class Expression:
         # them as escaped new lines, and not as values containing a new line character
         s = s.replace("\\\n", " \\\n ")
 
-        # Sanity check
-        assert s.count("[") <= 1, f"Too many sub-expressions, cannot parse: {s}"
+        # Sanity check - only count brackets outside of quoted strings
+        if Expression._count_unquoted_brackets(s) > 1:
+            return None
+
 
         # Regex matching for find expressions (using a regex isn't ideal, but it works)
         find_expression_ = re.search(r"\[\s*(find.*?)\]", s)
